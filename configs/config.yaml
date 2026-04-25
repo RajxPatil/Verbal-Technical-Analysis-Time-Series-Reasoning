@@ -1,0 +1,72 @@
+project:
+  seed: 42
+  device: "auto"
+
+data:
+  stocknet_repo_url: "https://github.com/yumoxu/stocknet-dataset/archive/refs/heads/master.zip"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  stocknet_extract_dir: "data/external/stocknet-dataset-master"
+  input_window: 10
+  output_window: 10
+  min_rows_per_stock: 60
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  normalize_per_stock: true
+  target_col: "adj_close"
+
+indicators:
+  sma_window: 5
+  ema_span: 5
+  momentum_window: 5
+  rsi_window: 5
+  macd_short: 12
+  macd_long: 26
+  williams_window: 5
+  cci_window: 5
+  adx_window: 5
+  bollinger_window: 5
+  bollinger_k: 2
+  stochastic_window: 5
+
+model:
+  input_dim: 6
+  hidden_dim: 128
+  num_layers: 2
+  dropout: 0.1
+  model_type: "mlp"  # choices: mlp, lstm
+
+training:
+  batch_size: 128
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  patience: 5
+  save_dir: "checkpoints"
+
+
+reasoning:
+  provider: "local"
+  local_model_name: "Qwen/Qwen2.5-0.5B-Instruct"
+  openai_model_name: "gpt-4o-mini"
+  max_samples_per_split: 50
+  max_new_tokens: 192
+  temperature: 0.1
+  top_p: 0.8
+  inverse_mse_lambda: 1.0
+  rejection_keep_percentile: 10
+  output_dir: "data/processed/reasoning"
+
+vta:
+  reasoning_feature_dim: 5
+  hidden_dim: 128
+  dropout: 0.1
+  p_uncond: 0.3
+  guidance_scale: 0.1
+  batch_size: 64
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.00001
+  patience: 5
+  save_dir: "checkpoints_vta"

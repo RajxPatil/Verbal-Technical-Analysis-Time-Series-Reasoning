@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# macOS
+.DS_Store
+
+# Data
+data/raw/
+data/external/
+data/processed/*.npz
+data/processed/*.csv
+data/processed/reasoning/*.csv
+
+# Checkpoints
+checkpoints/
+checkpoints_vta/
+*.pt
+*.pth
+*.ckpt
+
+# Logs
+*.log
+runs/
+wandb/
+
+# Env files
+.env
