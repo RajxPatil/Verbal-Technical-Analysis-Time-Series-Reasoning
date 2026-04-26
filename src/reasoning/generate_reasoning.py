@@ -50,6 +50,8 @@ def run_split(cfg: dict, split: str) -> None:
             expected_len=cfg["data"]["output_window"],
         )
 
+        reasoning_trace = extract_think_text(raw_output)
+
         mse = mse_value(y[i], repaired_pred)
         mae = mae_value(y[i], repaired_pred)
         reward = mse_reward(y[i], repaired_pred, cfg["reasoning"]["inverse_mse_lambda"])
@@ -61,11 +63,12 @@ def run_split(cfg: dict, split: str) -> None:
             "end_date": row["end_date"],
             "prompt": prompt,
             "raw_output": raw_output,
-            "reasoning_trace": extract_think_text(raw_output),
+            "reasoning_trace": reasoning_trace,
             "raw_prediction": json.dumps(None if raw_pred is None else raw_pred.tolist()),
             "prediction": json.dumps(repaired_pred.tolist()),
             "target": json.dumps(y[i].tolist()),
             "parse_ok": bool(raw_parse_ok),
+            "has_reasoning_trace": bool(len(reasoning_trace.strip()) > 0),
             "was_repaired": bool(was_repaired),
             "repair_reason": repair_reason,
             "mse": mse,

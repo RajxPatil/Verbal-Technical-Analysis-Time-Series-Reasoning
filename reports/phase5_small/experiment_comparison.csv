@@ -1,0 +1,12 @@
+model,mse,mae,notes
+vta_guided_tuned_s=1.0,0.0344408452510833,0.131071463227272,Guidance tuning sweep
+vta_guided_tuned_s=conditional_direct,0.0344408452510833,0.131071463227272,Guidance tuning sweep
+vta_conditional,0.034440845251083374,0.13107146322727203,VTA model using reasoning attributes
+vta_guided_tuned_s=0.75,0.035160843282938,0.1320921331644058,Guidance tuning sweep
+vta_guided_tuned_s=0.5,0.036392942070961,0.1346081346273422,Guidance tuning sweep
+vta_guided_tuned_s=0.25,0.0381371304392814,0.1386155188083648,Guidance tuning sweep
+vta_guided_tuned_s=0.1,0.0394294522702693,0.1416922658681869,Guidance tuning sweep
+vta_guided_s=0.1,0.039429452270269394,0.14169226586818695,Classifier-free style guidance
+vta_guided_tuned_s=0.0,0.0403934232890605,0.1439990550279617,Guidance tuning sweep
+vta_unconditional,0.04039342328906059,0.14399905502796173,VTA model with null condition
+baseline_mlp,0.04263630881905556,0.14344924688339233,Milestone 2 baseline forecaster

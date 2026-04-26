@@ -51,7 +51,7 @@ reasoning:
   local_model_name: "Qwen/Qwen2.5-0.5B-Instruct"
   openai_model_name: "gpt-4o-mini"
   max_samples_per_split: 50
-  max_new_tokens: 192
+  max_new_tokens: 224
   temperature: 0.1
   top_p: 0.8
   inverse_mse_lambda: 1.0
@@ -70,3 +70,8 @@ vta:
   weight_decay: 0.00001
   patience: 5
   save_dir: "checkpoints_vta"
+
+
+phase5:
+  guidance_scales: [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
+  report_dir: "reports/phase5_small"

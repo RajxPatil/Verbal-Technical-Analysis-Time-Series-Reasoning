@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import re
@@ -76,12 +77,24 @@ def repair_prediction(pred, fallback_sequence, expected_len: int = 10):
     recent_min = float(np.min(fallback_sequence))
     recent_max = float(np.max(fallback_sequence))
     recent_std = float(np.std(fallback_sequence))
+    recent_mean = float(np.mean(fallback_sequence))
 
-    margin = max(1.0, 3.0 * recent_std)
+    margin = max(0.75, 2.5 * recent_std)
     lower = max(-8.0, recent_min - margin)
     upper = min(8.0, recent_max + margin)
 
     clipped = np.clip(pred, lower, upper).astype(np.float32)
+
+    # If model flips signs absurdly while the whole recent window is one-sided,
+    # pull prediction back toward the recent mean.
+    if recent_max < 0 and float(np.mean(clipped)) > 0:
+        clipped = np.full(expected_len, recent_mean, dtype=np.float32)
+        return clipped, True, "positive_flip_replaced_with_recent_mean"
+
+    if recent_min > 0 and float(np.mean(clipped)) < 0:
+        clipped = np.full(expected_len, recent_mean, dtype=np.float32)
+        return clipped, True, "negative_flip_replaced_with_recent_mean"
+
     was_repaired = bool(np.any(np.abs(clipped - pred) > 1e-6))
 
     if was_repaired:

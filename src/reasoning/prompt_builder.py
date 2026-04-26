@@ -11,18 +11,28 @@ Your task:
 1. Write a concise technical-analysis reasoning trace.
 2. Predict the next 10 NORMALIZED adjusted-close values.
 
-Important constraints:
+Your reasoning must explicitly mention at least three of these:
+- short-term trend
+- SMA or EMA
+- momentum
+- RSI
+- MACD
+- Bollinger Bands
+- volatility
+- volume
+
+Prediction constraints:
 - The prediction must contain exactly 10 numeric float values.
-- The prediction must stay close to the recent normalized adjusted-close scale.
-- Usually values should be in a reasonable normalized range such as -5 to 5.
-- Do not output dates, percentages, dollar prices, explanations, or extra numbers inside <prediction>.
+- The values are normalized, usually around -5 to 5.
+- Do not output dates, years, percentages, day numbers, or dollar prices inside <prediction>.
+- Do not use placeholders such as v1, v2, etc.
 - Do not number the prediction values.
-- Use only the required XML-like tags.
+- Preserve the sign of the recent adjusted-close scale unless your reasoning clearly supports a reversal.
 
 Return exactly:
 
 <think>
-Your concise technical reasoning using SMA, EMA, momentum, RSI, MACD, Bollinger Bands, and trend information.
+Your concise technical reasoning using the indicators.
 </think>
 <prediction>
 [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]
@@ -37,6 +47,6 @@ Input annotations:
 {annotation}
 
 Final reminder:
-The output must contain exactly one <think> block and exactly one <prediction> block.
-The <prediction> block must contain exactly 10 normalized float values.
+Return exactly one <think> block and exactly one <prediction> block.
+The <prediction> block must contain exactly 10 normalized float values and no other numbers.
 """
