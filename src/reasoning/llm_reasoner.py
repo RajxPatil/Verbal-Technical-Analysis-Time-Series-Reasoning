@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 import os
@@ -49,9 +50,10 @@ class LocalHFReasoner:
 
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name,
-            torch_dtype=dtype,
+            dtype=dtype,
             trust_remote_code=True,
         )
+
         self.model.to(self.device)
         self.model.eval()
 
@@ -70,6 +72,7 @@ class LocalHFReasoner:
 
     def generate(self, prompt: str, fallback_sequence=None) -> str:
         text = self._format_prompt(prompt)
+
         inputs = self.tokenizer(
             text,
             return_tensors="pt",

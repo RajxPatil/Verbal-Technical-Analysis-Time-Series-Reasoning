@@ -43,10 +43,15 @@ def extract_prediction(text: str, expected_len: int = 10):
 
     text = str(text)
 
-    pred_match = re.search(r"<prediction>(.*?)</prediction>", text, flags=re.DOTALL | re.IGNORECASE)
+    pred_match = re.search(
+        r"<prediction>(.*?)</prediction>",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
     target_text = pred_match.group(1) if pred_match else text
 
     nums = re.findall(r"[-+]?\d*\.\d+|[-+]?\d+", target_text)
+
     if len(nums) < expected_len:
         return None
 
@@ -56,6 +61,53 @@ def extract_prediction(text: str, expected_len: int = 10):
         return None
 
     return values
+
+
+def validate_generation(
+    raw_output: str,
+    pred,
+    reasoning_trace: str,
+    expected_len: int = 10,
+    min_reasoning_chars: int = 40,
+    reject_abs_value_above: float = 8.0,
+    reject_years: bool = True,
+):
+    if raw_output is None:
+        return False, "empty_output"
+
+    text = str(raw_output)
+
+    if len(reasoning_trace.strip()) < min_reasoning_chars:
+        return False, "missing_or_too_short_reasoning_trace"
+
+    if pred is None:
+        return False, "missing_or_unparseable_prediction"
+
+    if len(pred) != expected_len:
+        return False, "wrong_prediction_length"
+
+    if not np.all(np.isfinite(pred)):
+        return False, "prediction_contains_nonfinite_values"
+
+    if np.max(np.abs(pred)) > reject_abs_value_above:
+        return False, "prediction_outside_normalized_range"
+
+    lower_text = text.lower()
+    placeholders = ["v1", "v2", "value1", "value 1", "placeholder"]
+    if any(p in lower_text for p in placeholders):
+        return False, "prediction_contains_placeholder_text"
+
+    if reject_years:
+        pred_text_match = re.search(
+            r"<prediction>(.*?)</prediction>",
+            text,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
+        pred_text = pred_text_match.group(1) if pred_text_match else text
+        if re.search(r"\b(19\d{2}|20\d{2})\b", pred_text):
+            return False, "prediction_contains_year_or_date"
+
+    return True, "valid"
 
 
 def repair_prediction(pred, fallback_sequence, expected_len: int = 10):
@@ -85,8 +137,6 @@ def repair_prediction(pred, fallback_sequence, expected_len: int = 10):
 
     clipped = np.clip(pred, lower, upper).astype(np.float32)
 
-    # If model flips signs absurdly while the whole recent window is one-sided,
-    # pull prediction back toward the recent mean.
     if recent_max < 0 and float(np.mean(clipped)) > 0:
         clipped = np.full(expected_len, recent_mean, dtype=np.float32)
         return clipped, True, "positive_flip_replaced_with_recent_mean"
